@@ -135,7 +135,11 @@ export interface IchigoCrateProps extends IchigoCrateCanvasAttributes {
   defaultProgram?: string;
   /** defaultProgram 投入後に自動で RUN するか (マウント時に一度だけ)。 */
   autoRun?: boolean;
-  /** 画面出力ストリーミングを購読する。 */
+  /**
+   * 画面出力を購読する。PRINT・エラー表示・OK などの出力と、Enter で確定した行
+   * (打った行・INPUT の答え) を書いた順に流す。打った行は 1 文字ずつではなく、
+   * 確定した時点で行ごとに届く。
+   */
   onPrint?: (chunk: string) => void;
   /** 実行時エラーを購読する (ESC=Break は通知されない)。 */
   onError?: (error: IchigoCrateError) => void;

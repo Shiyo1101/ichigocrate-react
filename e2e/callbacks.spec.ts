@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { events, exec, mount, screenText, waitForScreen } from "./helpers";
+import { canvas, events, exec, mount, screenText, waitForScreen } from "./helpers";
 
 const ID = "main";
 
@@ -36,6 +36,23 @@ test("onPrint は reset 後もバナーを流さない", async ({ page }) => {
   await page.evaluate((id) => window.fixture.handle(id).reset(), ID);
   await exec(page, ID, "?7");
   await expect.poll(() => events(page, ID).then((e) => e.printed)).toBe("7\nOK\n");
+});
+
+test("onPrint は打った行を Enter で確定した時点で行ごとに流す", async ({ page }) => {
+  await mount(page, [{ id: ID, persist: false }]);
+  await canvas(page, ID).focus();
+  await page.keyboard.type("print 5");
+  // 確定前の打鍵は流さない。
+  expect((await events(page, ID)).printed).toBe("");
+  await page.keyboard.press("Enter");
+  await expect.poll(() => events(page, ID).then((e) => e.printed)).toBe("PRINT 5\n5\nOK\n");
+});
+
+test("onPrint は CLS のあとの出力も流す", async ({ page }) => {
+  await mount(page, [{ id: ID, persist: false }]);
+  await exec(page, ID, "?1");
+  await exec(page, ID, "CLS:?2");
+  await expect.poll(() => events(page, ID).then((e) => e.printed)).toBe("1\nOK\n2\nOK\n");
 });
 
 test("onError は実行時エラーの番号と文言を受け取る", async ({ page }) => {
