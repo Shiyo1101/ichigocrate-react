@@ -54,6 +54,47 @@ test("物理キーの押下状態が BTN() に反映される", async ({ page })
   expect(await getVar(page, ID, "B")).toBe(0);
 });
 
+test.describe("フォーカスが外れたら押しているキーを離す", () => {
+  // キーを押したままフォーカスが外れると keyup が canvas に届かず、離すまで
+  // BTN() が 1 のままになる。外れた時点でランナー側の押下状態を戻す。
+  async function isUpHeld(page: Page): Promise<boolean> {
+    await exec(page, ID, "A=BTN(30)");
+    return (await getVar(page, ID, "A")) === 1;
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await page.keyboard.down("ArrowUp");
+    expect(await isUpHeld(page)).toBe(true);
+  });
+
+  test.afterEach(async ({ page }) => {
+    await page.keyboard.up("ArrowUp");
+  });
+
+  test("canvas のフォーカスが外れたとき", async ({ page }) => {
+    await canvas(page, ID).blur();
+    expect(await isUpHeld(page)).toBe(false);
+  });
+
+  test("ウィンドウのフォーカスが外れたとき", async ({ page }) => {
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    expect(await isUpHeld(page)).toBe(false);
+  });
+
+  test("タブが裏に回ったとき", async ({ page }) => {
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(await isUpHeld(page)).toBe(false);
+  });
+
+  test("タブが表に戻っただけでは離さない", async ({ page }) => {
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect(await isUpHeld(page)).toBe(true);
+  });
+});
+
 test("実行中のキー入力は INKEY() へ届く", async ({ page }) => {
   await page.evaluate((id) => {
     const h = window.fixture.handle(id);
