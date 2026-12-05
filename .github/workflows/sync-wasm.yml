@@ -23,11 +23,11 @@ jobs:
       - name: Checkout ichigocrate-react
         uses: actions/checkout@v4
 
+      # ichigocrate は公開リポジトリなので、読むのにトークンは要らない。
       - name: Checkout ichigocrate
         uses: actions/checkout@v4
         with:
           repository: Shiyo1101/ichigocrate
-          token: ${{ secrets.ICHIGOJAM_RS_READ_TOKEN }}
           ref: ${{ github.event.client_payload.sha || 'main' }}
           path: ichigocrate-src
 
