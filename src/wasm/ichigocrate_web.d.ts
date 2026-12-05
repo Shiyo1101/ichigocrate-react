@@ -2,7 +2,7 @@
 /* eslint-disable */
 
 /**
- * IchigoJam VM を 1 つ抱えるランナー。JS から `new IchigoCrateRunner(canvas)` で生成。
+ * ichigocrate を 1 台抱えるランナー。JS から `new IchigoCrateRunner(canvas)` で生成。
  */
 export class IchigoCrateRunner {
     free(): void;
@@ -35,7 +35,7 @@ export class IchigoCrateRunner {
      */
     is_led(): boolean;
     /**
-     * INKEY()/BTN() 用の物理キー押下。`code` は IchigoJam キーコード
+     * INKEY()/BTN() 用の物理キー押下。`code` は IchigoCrate のキーコード
      * (例: 28=←, 32=スペース, 88='X')。
      */
     keyDown(code: number): void;
@@ -68,12 +68,12 @@ export class IchigoCrateRunner {
     onError(cb?: Function | null): void;
     /**
      * 画面出力ストリーミングのコールバックを登録する。`cb(chunk: string)` が
-     * フレームごとに新規出力分を受け取る (PRINT 出力・OK・キー入力エコーを含む
-     * 画面出力ストリーム)。`null`/未指定で解除。
+     * フレームごとに新規出力分を受け取る。流れるのは PRINT・エラー表示・OK・LIST などの
+     * 出力と、Enter で確定した行 (REPL で打った行・INPUT の答え)。`null`/未指定で解除。
      *
-     * 実装は core を改変せず VRAM 差分で近似するため、1 フレーム内に画面外へ
-     * スクロールし切った行や、LOCATE 等でカーソルを戻して上書きした出力は
-     * 取りこぼすことがある。確実な全画面状態は [`get_screen_text`] を併用する。
+     * core が記録した出力をそのまま流すので、CLS や LOCATE でカーソルが戻っても
+     * 取りこぼさない。カナやグラフィックの文字は `?` になる。画面そのものの状態は
+     * [`get_screen_text`] で取る。
      */
     onPrint(cb?: Function | null): void;
     /**
@@ -92,6 +92,13 @@ export class IchigoCrateRunner {
      * メモリ (PEEK 相当) を読む。
      */
     peek(addr: number): number;
+    /**
+     * 押しているキーをすべて離したことにする (BTN() がすべて 0 になる)。
+     *
+     * キーを押したままフォーカスが外れると、keyup が届かず BTN() が押しっぱなしに
+     * なる。canvas やウィンドウのフォーカスが外れたとき、タブが裏に回ったときに呼ぶ。
+     */
+    releaseKeys(): void;
     /**
      * 実機の RESET ボタン (電源 ON/OFF による再起動) 相当。LED・画面・
      * カナ入力・VIDEO 設定なども含めて丸ごと起動直後の状態へ戻る。
@@ -132,6 +139,7 @@ export interface InitOutput {
     readonly ichigocraterunner_onPrint: (a: number, b: number) => void;
     readonly ichigocraterunner_on_key: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly ichigocraterunner_peek: (a: number, b: number) => number;
+    readonly ichigocraterunner_releaseKeys: (a: number) => void;
     readonly ichigocraterunner_reset: (a: number) => void;
     readonly ichigocraterunner_run: (a: number) => void;
     readonly ichigocraterunner_tick: (a: number, b: number) => void;
