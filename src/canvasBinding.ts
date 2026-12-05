@@ -31,7 +31,8 @@ export interface CanvasBindingOptions {
 }
 
 /**
- * canvas のキー入力と rAF ループをランナーへ配線し、解除関数を返す。
+ * canvas のキー入力 (フォーカスが外れたときのキー解放を含む) と rAF ループを
+ * ランナーへ配線し、解除関数を返す。
  * 解除関数はリスナを外して rAF を止めるだけで、ランナーの解放は呼び出し側が行う。
  */
 export function bindRunnerToCanvas(
@@ -51,8 +52,17 @@ export function bindRunnerToCanvas(
     if (isReleasedTab(e)) return;
     runner.on_key(e.code, e.shiftKey, e.altKey, false);
   };
+  // キーを押したままフォーカスが外れると keyup が届かず、BTN() が押しっぱなしに
+  // なる。canvas やウィンドウのフォーカスが外れたとき、タブが裏に回ったときに離す。
+  const releaseKeys = () => runner.releaseKeys();
+  const onVisibilityChange = () => {
+    if (document.hidden) releaseKeys();
+  };
   canvas.addEventListener("keydown", onKeyDown);
   canvas.addEventListener("keyup", onKeyUp);
+  canvas.addEventListener("blur", releaseKeys);
+  window.addEventListener("blur", releaseKeys);
+  document.addEventListener("visibilitychange", onVisibilityChange);
 
   let raf = 0;
   // 変化したフレームだけ style を書き換え、毎フレームのスタイル再計算を避ける。
@@ -72,5 +82,8 @@ export function bindRunnerToCanvas(
     cancelAnimationFrame(raf);
     canvas.removeEventListener("keydown", onKeyDown);
     canvas.removeEventListener("keyup", onKeyUp);
+    canvas.removeEventListener("blur", releaseKeys);
+    window.removeEventListener("blur", releaseKeys);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
   };
 }

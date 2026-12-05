@@ -34,6 +34,7 @@ export function App() {
 ```
 
 canvas をクリックしてフォーカスすればキーボードで直接操作できる (`PRINT "HI"` → Enter、`F5` で RUN、`ESC` で中断)。
+キーを押したまま canvas やウィンドウのフォーカスが外れたとき、タブが裏に回ったときは、押しているキーを離した扱いにする (`BTN()` が押しっぱなしにならない)。
 
 既定では canvas にフォーカスがある間 Tab キーも IchigoCrate の入力として捕捉する。ブログや
 ドキュメントに埋め込む場合は `captureTab={false}` を指定すると、Tab でフォーカスを外へ移せる
@@ -45,7 +46,7 @@ canvas をクリックしてフォーカスすればキーボードで直接操�
 | --------------------- | -------------------------------- | --------------- | ---------------------------------------------------------- |
 | `defaultProgram`      | `string`                         | —               | 起動時に投入するプログラム (マウント時に一度だけ適用)      |
 | `autoRun`             | `boolean`                        | false           | `defaultProgram` 投入後に自動 RUN するか (マウント時のみ)  |
-| `onPrint`             | `(chunk: string) => void`        | —               | 画面出力ストリーミングの購読                               |
+| `onPrint`             | `(chunk: string) => void`        | —               | 画面出力の購読 (打った行は Enter で確定した時点で届く)     |
 | `onError`             | `(e: IchigoCrateError) => void`  | —               | 実行時エラーの購読 (`{ code, message }`。ESC=Break は除く) |
 | `onReady`             | `(h: IchigoCrateHandle) => void` | —               | 外部制御可能になった通知。ハンドルを直接受け取る           |
 | `storagePrefix`       | `string`                         | `""`            | SAVE/LOAD スロットを分離する localStorage キー接頭辞       |

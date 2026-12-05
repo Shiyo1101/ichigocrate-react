@@ -51,7 +51,8 @@ test("break は無限ループを中断し、その後は exec を再び受け�
   expect(await getVar(page, ID, "B")).toBe(0);
 
   await page.evaluate((id) => window.fixture.handle(id).break(), ID);
-  await waitForScreen(page, ID, "Break in 10");
+  // どちらの行を実行中に止まるかはタイミング次第。
+  await expect.poll(() => screenText(page, ID)).toMatch(/Break in (10|20)\b/);
   await exec(page, ID, "B=1");
   expect(await getVar(page, ID, "B")).toBe(1);
 });
