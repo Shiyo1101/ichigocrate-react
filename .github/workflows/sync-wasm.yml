@@ -3,6 +3,9 @@ name: Sync wasm from ichigocrate
 # Shiyo1101/ichigocrate の web/core 更新を受けて (repository_dispatch) 、
 # 最新の ichigocrate をチェックアウトし直して wasm を再ビルドし、
 # src/wasm/ を同期して差分があれば PR を自動作成する。
+#
+# PR は GitHub App のトークンで作る。GITHUB_TOKEN で作った PR では CI が承認待ちに
+# なり、自動で回らないため (release.yml と同じ App を使う)。
 
 on:
   repository_dispatch:
@@ -94,9 +97,19 @@ jobs:
       - name: Build (sanity check)
         run: pnpm run build
 
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.BOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Open PR if changed
         uses: peter-evans/create-pull-request@v6
         with:
+          token: ${{ steps.app-token.outputs.token }}
           add-paths: src/wasm
           commit-message: "chore: sync wasm from ichigocrate@${{ github.event.client_payload.sha }}"
           branch: auto/sync-wasm

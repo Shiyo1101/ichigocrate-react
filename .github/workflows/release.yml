@@ -4,6 +4,11 @@ name: Release
 # 未消化の changeset がある場合: "Version Packages" PR を作成/更新する。
 # その PR がマージされ changeset が消化された場合: npm publish + GitHub Release を行う。
 #
+# "Version Packages" PR の作成とタグ・GitHub Release の作成は GitHub App のトークンで行う。
+# GITHUB_TOKEN で作った PR では CI が承認待ちになり、自動で回らないため。
+# リポジトリに変数 BOT_APP_CLIENT_ID とシークレット BOT_APP_PRIVATE_KEY が必要
+# (README の「GitHub App の設定」を参照)。
+#
 # npm への公開は Trusted Publishing (OIDC) で行い、npm のトークンは使わない。
 # npmjs.com のパッケージ設定で、このリポジトリの release.yml を Trusted Publisher として登録しておくこと。
 # https://docs.npmjs.com/trusted-publishers
@@ -22,10 +27,21 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.BOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # changesets の git push は checkout が保存した認証を使うので、ここでも App のトークンを渡す。
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -45,5 +61,7 @@ jobs:
         with:
           publish: pnpm run release
           version: pnpm run version-packages
+          github-token: ${{ steps.app-token.outputs.token }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # changesets/action@v1 はこの環境変数を github-token より優先する。
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}

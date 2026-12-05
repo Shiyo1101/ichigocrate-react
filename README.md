@@ -129,6 +129,20 @@ pnpm test:e2e       # Playwright で E2E テスト (初回は pnpm exec playwrig
 
 同梱の wasm (`src/wasm/`) は Rust 側 ([ichigocrate](https://github.com/Shiyo1101/ichigocrate)) のビルド成果物。`ichigocrate` の `web/` または `core/` が更新されると、`.github/workflows/sync-wasm.yml` が自動的に wasm を再ビルドして `src/wasm/` を同期し、差分があれば PR (`auto/sync-wasm` ブランチ) を作成する。手動で同期する必要はない。
 
+## リリース
+
+`main` に changeset (`.changeset/*.md`) が入ると、`.github/workflows/release.yml` が「Version Packages」PR を作る。その PR をマージすると、npm への公開と、タグ (`v<版>`)・GitHub Release の作成が行われる。npm への公開はこの流れでしか起きないので、タグや GitHub Release を手で作らない。
+
+## GitHub App の設定
+
+「Version Packages」PR と wasm の同期 PR は、GitHub App のトークンで作る。`GITHUB_TOKEN` で作った PR では CI が承認待ちになり、自動で回らないため。
+
+1. GitHub App を作る (Settings → Developer settings → GitHub Apps)。Webhook は不要 (Active を外す)。Repository permissions は次の 2 つを Read and write にする
+   - Contents
+   - Pull requests
+2. App をこのリポジトリにインストールする
+3. App の Client ID をリポジトリの変数 `BOT_APP_CLIENT_ID` に、秘密鍵 (.pem の中身) をシークレット `BOT_APP_PRIVATE_KEY` に入れる
+
 ## 商標
 
 - IchigoJamは、株式会社jig.jpの登録商標です (IchigoJam is a registered trademark of jig.jp co., ltd.)
