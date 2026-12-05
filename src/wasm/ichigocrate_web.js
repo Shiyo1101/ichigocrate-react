@@ -1,7 +1,7 @@
 /* @ts-self-types="./ichigocrate_web.d.ts" */
 
 /**
- * IchigoJam VM を 1 つ抱えるランナー。JS から `new IchigoCrateRunner(canvas)` で生成。
+ * ichigocrate を 1 台抱えるランナー。JS から `new IchigoCrateRunner(canvas)` で生成。
  */
 export class IchigoCrateRunner {
     __destroy_into_raw() {
@@ -76,7 +76,7 @@ export class IchigoCrateRunner {
         return ret !== 0;
     }
     /**
-     * INKEY()/BTN() 用の物理キー押下。`code` は IchigoJam キーコード
+     * INKEY()/BTN() 用の物理キー押下。`code` は IchigoCrate のキーコード
      * (例: 28=←, 32=スペース, 88='X')。
      * @param {number} code
      */
@@ -136,12 +136,12 @@ export class IchigoCrateRunner {
     }
     /**
      * 画面出力ストリーミングのコールバックを登録する。`cb(chunk: string)` が
-     * フレームごとに新規出力分を受け取る (PRINT 出力・OK・キー入力エコーを含む
-     * 画面出力ストリーム)。`null`/未指定で解除。
+     * フレームごとに新規出力分を受け取る。流れるのは PRINT・エラー表示・OK・LIST などの
+     * 出力と、Enter で確定した行 (REPL で打った行・INPUT の答え)。`null`/未指定で解除。
      *
-     * 実装は core を改変せず VRAM 差分で近似するため、1 フレーム内に画面外へ
-     * スクロールし切った行や、LOCATE 等でカーソルを戻して上書きした出力は
-     * 取りこぼすことがある。確実な全画面状態は [`get_screen_text`] を併用する。
+     * core が記録した出力をそのまま流すので、CLS や LOCATE でカーソルが戻っても
+     * 取りこぼさない。カナやグラフィックの文字は `?` になる。画面そのものの状態は
+     * [`get_screen_text`] で取る。
      * @param {Function | null} [cb]
      */
     onPrint(cb) {
@@ -176,6 +176,15 @@ export class IchigoCrateRunner {
     peek(addr) {
         const ret = wasm.ichigocraterunner_peek(this.__wbg_ptr, addr);
         return ret;
+    }
+    /**
+     * 押しているキーをすべて離したことにする (BTN() がすべて 0 になる)。
+     *
+     * キーを押したままフォーカスが外れると、keyup が届かず BTN() が押しっぱなしに
+     * なる。canvas やウィンドウのフォーカスが外れたとき、タブが裏に回ったときに呼ぶ。
+     */
+    releaseKeys() {
+        wasm.ichigocraterunner_releaseKeys(this.__wbg_ptr);
     }
     /**
      * 実機の RESET ボタン (電源 ON/OFF による再起動) 相当。LED・画面・
