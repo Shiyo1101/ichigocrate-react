@@ -74,6 +74,40 @@ test("keyDown/keyUp は BTN() の押下状態に反映される", async ({ page 
   expect(await getVar(page, ID, "A")).toBe(0);
 });
 
+test("setButton は BTN(0) に反映され、キーを離しても残る", async ({ page }) => {
+  await page.evaluate((id) => window.fixture.handle(id).setButton(true), ID);
+  await exec(page, ID, "A=BTN(0):B=BTN(-1)");
+  expect(await getVar(page, ID, "A")).toBe(1);
+  expect(await getVar(page, ID, "B")).toBe(0);
+
+  await page.evaluate((id) => window.fixture.handle(id).setButton(false), ID);
+  await exec(page, ID, "A=BTN(0)");
+  expect(await getVar(page, ID, "A")).toBe(0);
+});
+
+test("ボタンを押したまま reset すると、スロット 0 のプログラムを自動で実行する", async ({
+  page,
+}) => {
+  await page.evaluate((id) => {
+    const h = window.fixture.handle(id);
+    h.loadProgram('10 PRINT "AUTO"');
+    h.exec("SAVE 0");
+    h.setButton(true);
+    h.reset();
+  }, ID);
+  // 待っているあいだは、起動の表示も OK も出ない。
+  expect((await screenText(page, ID)).trim()).toBe("");
+  await waitForScreen(page, ID, "AUTO");
+});
+
+test("toneHz は BEEP が鳴っているあいだだけ 0 より大きい", async ({ page }) => {
+  const toneHz = () => page.evaluate((id) => window.fixture.handle(id).toneHz(), ID);
+  expect(await toneHz()).toBe(0);
+  await exec(page, ID, "BEEP 10,30");
+  expect(await toneHz()).toBeGreaterThan(0);
+  await expect.poll(toneHz).toBe(0);
+});
+
 test("peek は VRAM などのメモリを読み、範囲外は 0 を返す", async ({ page }) => {
   await exec(page, ID, 'CLS:?"Z"');
   const [vram0, outOfRange] = await page.evaluate(

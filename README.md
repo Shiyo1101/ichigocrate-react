@@ -76,15 +76,21 @@ ij.run(); // RUN
 ij.break(); // ESC で中断
 ij.keyDown(IchigoCrateButton.Left); // BTN()/INKEY() 用 物理キー
 ij.keyUp(IchigoCrateButton.Left);
+ij.setButton(true); // 本体のボタンを押す (BTN(0) が 1)。false で離す
 ij.getScreenText(); // 画面スナップショット
 ij.getVar("A"); // 変数 A-Z
 ij.peek(IchigoCrateMemory.Vram); // メモリ
 ij.reset();
 ij.isLed(); // LED 点灯状態
+ij.toneHz(); // 鳴っている音の高さ (Hz、無音なら 0)
 ij.isKana(); // カナ入力モードか
 ```
 
 `keyDown`/`keyUp` には名前付き定数 `IchigoCrateButton` (`Left`/`Right`/`Up`/`Down`/`Space`/`X`) を渡せる。それ以外の英数字は ASCII コード (例: `"A".charCodeAt(0)`) をそのまま渡す。
+
+`setButton(true)` のまま `reset()` すると、実機でボタンを押しながら電源を入れたときと同じく、2 秒後にスロット 0 のプログラムを自動で実行する (その間に ESC を押すと取り消し)。
+
+コンポーネントは音を出さない。BEEP / PLAY を鳴らすときは、`requestAnimationFrame` などで `toneHz()` を読み、Web Audio の矩形波の周波数に渡す。
 
 `peek` には生の 16 進数の代わりに `IchigoCrateMemory` (`RomFont`/`Pcg`/`Var`/`Vram`/`List`/`Keybuf`/`Linebuf`/`I2cbuf`) を渡せる。有効アドレス空間は `#000`-`#117F` で、範囲外・不正な値でも例外を投げず `0` を返す (実機の PEEK と同じ挙動)。返ってきた `0` が実データか既定値かを区別したい場合は、事前に `isValidAddress(addr)` で判定する。
 
