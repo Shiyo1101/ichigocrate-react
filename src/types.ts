@@ -88,6 +88,12 @@ export interface IchigoCrateHandle {
   keyDown(code: number): void;
   /** INKEY()/BTN() 用の物理キー解放。 */
   keyUp(code: number): void;
+  /**
+   * 本体のボタンを押す / 離す。BTN(0) で読める。押したまま reset() すると、実機と同じく
+   * 2 秒後にスロット 0 のプログラムを自動で実行する (その間に ESC を押すと取り消し)。
+   * フォーカスが外れても離れないので、離すのは呼び出し側が行う。
+   */
+  setButton(pressed: boolean): void;
   /** 実行中プログラムを中断する (ESC = Break 相当)。 */
   break(): void;
   /** 画面 (VRAM) の文字列スナップショットを取得する。 */
@@ -103,6 +109,11 @@ export interface IchigoCrateHandle {
   peek(addr: number): number;
   /** LED が点灯中か。 */
   isLed(): boolean;
+  /**
+   * 鳴っている音の高さ (Hz)。鳴っていなければ 0。コンポーネントは音を出さないので、
+   * 鳴らすときは requestAnimationFrame などで読み、Web Audio の矩形波に渡す。
+   */
+  toneHz(): number;
   /** カナ入力モードか。 */
   isKana(): boolean;
 }

@@ -17,11 +17,13 @@ export function delegateHandle(getSource: () => IchigoCrateHandle | null): Ichig
     reset: () => getSource()?.reset(),
     keyDown: (c) => getSource()?.keyDown(c),
     keyUp: (c) => getSource()?.keyUp(c),
+    setButton: (p) => getSource()?.setButton(p),
     break: () => getSource()?.break(),
     getScreenText: () => getSource()?.getScreenText() ?? "",
     getVar: (n) => getSource()?.getVar(n) ?? 0,
     peek: (a) => getSource()?.peek(a) ?? 0,
     isLed: () => getSource()?.isLed() ?? false,
+    toneHz: () => getSource()?.toneHz() ?? 0,
     isKana: () => getSource()?.isKana() ?? false,
   };
 }
@@ -45,11 +47,13 @@ export function createHandle(getRunner: () => IchigoCrateRunner | null): IchigoC
       reset: () => runner.reset(),
       keyDown: (c) => runner.keyDown(c),
       keyUp: (c) => runner.keyUp(c),
+      setButton: (p) => runner.setButton(p),
       break: () => runner.break(),
       getScreenText: () => runner.getScreenText(),
       getVar: (n) => runner.getVar(n),
       peek: (a) => runner.peek(a),
       isLed: () => runner.is_led(),
+      toneHz: () => runner.toneHz(),
       isKana: () => runner.is_kana(),
     };
   });
