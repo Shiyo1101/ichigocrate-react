@@ -156,7 +156,7 @@ export interface InitOutput {
     readonly ichigocraterunner_tick: (a: number, b: number) => void;
     readonly ichigocraterunner_toneHz: (a: number) => number;
     readonly ichigocraterunner_type: (a: number, b: number, c: number) => void;
-    readonly wasm_bindgen__convert__closures_____invoke__h35533f5ce6806fb3: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen__convert__closures_____invoke__h834e7ce78e6202b8: (a: number, b: number, c: any) => [number, number];
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;
