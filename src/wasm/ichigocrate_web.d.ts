@@ -109,9 +109,19 @@ export class IchigoCrateRunner {
      */
     run(): void;
     /**
+     * 本体のボタンを押す / 離す。`BTN(0)` で読める。押したまま `reset()` すると、
+     * 実機と同じく 2 秒後にスロット 0 のプログラムを自動で実行する (ESC で取り消し)。
+     */
+    setButton(is_pressed: boolean): void;
+    /**
      * 1 フレーム進めて再描画する。`now_ms` は `performance.now()` を渡す。
      */
     tick(now_ms: number): void;
+    /**
+     * 鳴っている音の高さ (Hz)。鳴っていなければ 0。音を出すのはフロントエンドの役目で、
+     * `tick` のたびにこの値を読んで矩形波を鳴らす。
+     */
+    toneHz(): number;
     /**
      * 文字列をタイプ入力する (キーボード入力と同等)。実行中は INKEY()/INPUT へ、
      * 停止中は REPL 行編集へ流れる。ASCII 以外の文字は無視する (グラフィック文字を
@@ -142,9 +152,11 @@ export interface InitOutput {
     readonly ichigocraterunner_releaseKeys: (a: number) => void;
     readonly ichigocraterunner_reset: (a: number) => void;
     readonly ichigocraterunner_run: (a: number) => void;
+    readonly ichigocraterunner_setButton: (a: number, b: number) => void;
     readonly ichigocraterunner_tick: (a: number, b: number) => void;
+    readonly ichigocraterunner_toneHz: (a: number) => number;
     readonly ichigocraterunner_type: (a: number, b: number, c: number) => void;
-    readonly wasm_bindgen__convert__closures_____invoke__h834e7ce78e6202b8: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen__convert__closures_____invoke__h35533f5ce6806fb3: (a: number, b: number, c: any) => [number, number];
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;

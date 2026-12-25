@@ -200,11 +200,28 @@ export class IchigoCrateRunner {
         wasm.ichigocraterunner_run(this.__wbg_ptr);
     }
     /**
+     * 本体のボタンを押す / 離す。`BTN(0)` で読める。押したまま `reset()` すると、
+     * 実機と同じく 2 秒後にスロット 0 のプログラムを自動で実行する (ESC で取り消し)。
+     * @param {boolean} is_pressed
+     */
+    setButton(is_pressed) {
+        wasm.ichigocraterunner_setButton(this.__wbg_ptr, is_pressed);
+    }
+    /**
      * 1 フレーム進めて再描画する。`now_ms` は `performance.now()` を渡す。
      * @param {number} now_ms
      */
     tick(now_ms) {
         wasm.ichigocraterunner_tick(this.__wbg_ptr, now_ms);
+    }
+    /**
+     * 鳴っている音の高さ (Hz)。鳴っていなければ 0。音を出すのはフロントエンドの役目で、
+     * `tick` のたびにこの値を読んで矩形波を鳴らす。
+     * @returns {number}
+     */
+    toneHz() {
+        const ret = wasm.ichigocraterunner_toneHz(this.__wbg_ptr);
+        return ret;
     }
     /**
      * 文字列をタイプ入力する (キーボード入力と同等)。実行中は INKEY()/INPUT へ、
@@ -424,7 +441,7 @@ function __wbg_get_imports() {
         },
         __wbindgen_cast_0000000000000001: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 77, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h834e7ce78e6202b8);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h35533f5ce6806fb3);
             return ret;
         },
         __wbindgen_cast_0000000000000002: function(arg0) {
@@ -453,8 +470,8 @@ function __wbg_get_imports() {
     };
 }
 
-function wasm_bindgen__convert__closures_____invoke__h834e7ce78e6202b8(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen__convert__closures_____invoke__h834e7ce78e6202b8(arg0, arg1, arg2);
+function wasm_bindgen__convert__closures_____invoke__h35533f5ce6806fb3(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen__convert__closures_____invoke__h35533f5ce6806fb3(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
