@@ -1,5 +1,11 @@
 # ichigocrate-react
 
+## 0.5.0
+
+### Minor Changes
+
+- a619f30: 端子の入出力の命令 `OUT` / `IN` / `CLO` が動くようにした (これまでは Syntax error)。ハンドルに、端子へスイッチなどをつなぐ `setInput(n, level)` と、端子の出力を読む `output(port)` を追加した。
+
 ## 0.4.0
 
 ### Minor Changes
