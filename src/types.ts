@@ -94,6 +94,18 @@ export interface IchigoCrateHandle {
    * フォーカスが外れても離れないので、離すのは呼び出し側が行う。
    */
   setButton(pressed: boolean): void;
+  /**
+   * 端子に外から 0 / 1 をかける (スイッチやセンサーをつなぐ)。n は IN() の番号
+   * (1〜4 = IN1〜4、5〜8 = OUT1〜4、10〜11 = OUT5〜6)。level を省くと、何もつないで
+   * いない状態に戻す。端子が出力になっているあいだは出力のほうが勝つ。reset() しても残る。
+   * 9 (本体のボタン) は setButton で扱う。
+   */
+  setInput(n: number, level?: boolean): void;
+  /**
+   * 端子が出している 0 / 1 (LED やモーターをつなぐ)。port は OUT の番号 (1〜6 = OUT1〜6、
+   * 7 = LED、8〜11 = IN1〜4)。入力になっている端子と、無い番号は undefined。
+   */
+  output(port: number): boolean | undefined;
   /** 実行中プログラムを中断する (ESC = Break 相当)。 */
   break(): void;
   /** 画面 (VRAM) の文字列スナップショットを取得する。 */

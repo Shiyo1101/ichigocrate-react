@@ -99,7 +99,7 @@ test("アンマウント後のハンドルは既定値を返す no-op になる"
     { id: "ref", persist: false },
     { id: "hook", persist: false, viaHook: true },
   ]);
-  await exec(page, "ref", "A=1:LED 1");
+  await exec(page, "ref", "A=1:LED 1:OUT 1,1");
   await page.evaluate(() => window.fixture.unmount());
 
   const results = await Promise.all(
@@ -109,18 +109,27 @@ test("アンマウント後のハンドルは既定値を返す no-op になる"
         h.exec("A=2");
         h.run();
         h.keyDown(28);
+        h.setInput(1, false);
         return {
           text: h.getScreenText(),
           a: h.getVar("A"),
           peek: h.peek(0x900),
           led: h.isLed(),
+          out: h.output(1),
           kana: h.isKana(),
         };
       }, id),
     ),
   );
   for (const after of results) {
-    expect(after).toEqual({ text: "", a: 0, peek: 0, led: false, kana: false });
+    expect(after).toStrictEqual({
+      text: "",
+      a: 0,
+      peek: 0,
+      led: false,
+      out: undefined,
+      kana: false,
+    });
   }
   await expect(page.locator("canvas")).toHaveCount(0);
 });

@@ -85,6 +85,60 @@ test("setButton は BTN(0) に反映され、キーを離しても残る", async
   expect(await getVar(page, ID, "A")).toBe(0);
 });
 
+test("setInput は IN() に反映され、値を省くと何もつないでいない状態に戻る", async ({ page }) => {
+  const setInput = (n: number, level?: boolean) =>
+    page.evaluate(([id, num, lv]) => window.fixture.handle(id).setInput(num, lv), [
+      ID,
+      n,
+      level,
+    ] as const);
+  const in1 = async () => {
+    await exec(page, ID, "A=IN(1)");
+    return getVar(page, ID, "A");
+  };
+  // 何もつないでいない IN1 は、プルアップで 1 になる。
+  expect(await in1()).toBe(1);
+  await setInput(1, false);
+  expect(await in1()).toBe(0);
+  await setInput(1, true);
+  expect(await in1()).toBe(1);
+  await setInput(1, false);
+  await setInput(1);
+  expect(await in1()).toBe(1);
+});
+
+test("setInput は実行中のプログラムに届き、reset しても残る", async ({ page }) => {
+  await page.evaluate((id) => {
+    const h = window.fixture.handle(id);
+    h.loadProgram("10 OUT 2,!IN(3):WAIT 1:GOTO 10");
+    h.run();
+  }, ID);
+  const out2 = () => page.evaluate((id) => window.fixture.handle(id).output(2), ID);
+  expect(await out2()).toBe(false);
+  await page.evaluate((id) => window.fixture.handle(id).setInput(3, false), ID);
+  await expect.poll(out2).toBe(true);
+
+  await page.evaluate((id) => window.fixture.handle(id).reset(), ID);
+  expect(await out2()).toBe(false);
+  await exec(page, ID, "A=IN(3)");
+  expect(await getVar(page, ID, "A")).toBe(0);
+});
+
+test("output は OUT の出力を返し、入力の端子と無い番号では undefined になる", async ({ page }) => {
+  const outputs = () =>
+    page.evaluate((id) => {
+      const h = window.fixture.handle(id);
+      // undefined は配列の中でも、そのままテスト側へ届く。
+      return [1, 7, 8, 0, 12].map((port) => h.output(port));
+    }, ID);
+  expect(await outputs()).toEqual([false, false, undefined, undefined, undefined]);
+  // 7 は LED、8 は IN1。IN1 も OUT で出力に変えられる。
+  await exec(page, ID, "OUT 1,1:LED 1:OUT 8,1");
+  expect(await outputs()).toEqual([true, true, true, undefined, undefined]);
+  await exec(page, ID, "CLO");
+  expect(await outputs()).toEqual([false, false, undefined, undefined, undefined]);
+});
+
 test("ボタンを押したまま reset すると、スロット 0 のプログラムを自動で実行する", async ({
   page,
 }) => {

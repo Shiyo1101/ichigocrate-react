@@ -77,6 +77,8 @@ ij.break(); // ESC で中断
 ij.keyDown(IchigoCrateButton.Left); // BTN()/INKEY() 用 物理キー
 ij.keyUp(IchigoCrateButton.Left);
 ij.setButton(true); // 本体のボタンを押す (BTN(0) が 1)。false で離す
+ij.setInput(1, false); // 端子 IN1 を GND につなぐ (IN(1) が 0)。true で 1、値を省くと外す
+ij.output(1); // 端子 OUT1 の出力 (true / false)。入力になっていれば undefined
 ij.getScreenText(); // 画面スナップショット
 ij.getVar("A"); // 変数 A-Z
 ij.peek(IchigoCrateMemory.Vram); // メモリ
@@ -89,6 +91,18 @@ ij.isKana(); // カナ入力モードか
 `keyDown`/`keyUp` には名前付き定数 `IchigoCrateButton` (`Left`/`Right`/`Up`/`Down`/`Space`/`X`) を渡せる。それ以外の英数字は ASCII コード (例: `"A".charCodeAt(0)`) をそのまま渡す。
 
 `setButton(true)` のまま `reset()` すると、実機でボタンを押しながら電源を入れたときと同じく、2 秒後にスロット 0 のプログラムを自動で実行する (その間に ESC を押すと取り消し)。
+
+`setInput` と `output` で、端子 (`OUT` / `IN`) に画面上のスイッチや LED をつなげる。同じ端子でも番号が違い、`setInput` は `IN` の番号、`output` は `OUT` の番号を使う。
+
+| 端子         | `setInput` (`IN` の番号)  | `output` (`OUT` の番号) |
+| ------------ | ------------------------- | ----------------------- |
+| IN1〜4       | 1〜4                      | 8〜11                   |
+| OUT1〜4      | 5〜8                      | 1〜4                    |
+| OUT5〜6      | 10〜11                    | 5〜6                    |
+| LED          | なし                      | 7                       |
+| 本体のボタン | なし (`setButton` を使う) | なし                    |
+
+IN1〜4 は、何もつないでいなければ 1 になる。つないだものは `reset()` しても残る。出力の変化は通知されないので、`requestAnimationFrame` などで `output()` を読む。
 
 コンポーネントは音を出さない。BEEP / PLAY を鳴らすときは、`requestAnimationFrame` などで `toneHz()` を読み、Web Audio の矩形波の周波数に渡す。
 
