@@ -89,6 +89,11 @@ export class IchigoCrateRunner {
      */
     on_key(code: string, shift: boolean, alt: boolean, pressed: boolean, caps_lock?: boolean | null): void;
     /**
+     * 端子が出している 0 / 1。`port` は `OUT` の番号 (1〜6 = OUT1〜6、7 = LED、
+     * 8〜11 = IN1〜4)。入力になっている端子と、無い番号は `undefined`。
+     */
+    output(port: number): boolean | undefined;
+    /**
      * メモリ (PEEK 相当) を読む。
      */
     peek(addr: number): number;
@@ -113,6 +118,12 @@ export class IchigoCrateRunner {
      * 実機と同じく 2 秒後にスロット 0 のプログラムを自動で実行する (ESC で取り消し)。
      */
     setButton(is_pressed: boolean): void;
+    /**
+     * 端子に外から電圧をかける。`n` は `IN` の番号 (1〜4 = IN1〜4、5〜8 = OUT1〜4、
+     * 10〜11 = OUT5〜6)。`level` を省くと、何もつないでいない状態に戻す。出力になって
+     * いる端子では、出力のほうが勝つ。9 (本体のボタン) は `setButton` で扱う。
+     */
+    setInput(n: number, level?: boolean | null): void;
     /**
      * 1 フレーム進めて再描画する。`now_ms` は `performance.now()` を渡す。
      */
@@ -148,11 +159,13 @@ export interface InitOutput {
     readonly ichigocraterunner_onError: (a: number, b: number) => void;
     readonly ichigocraterunner_onPrint: (a: number, b: number) => void;
     readonly ichigocraterunner_on_key: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly ichigocraterunner_output: (a: number, b: number) => number;
     readonly ichigocraterunner_peek: (a: number, b: number) => number;
     readonly ichigocraterunner_releaseKeys: (a: number) => void;
     readonly ichigocraterunner_reset: (a: number) => void;
     readonly ichigocraterunner_run: (a: number) => void;
     readonly ichigocraterunner_setButton: (a: number, b: number) => void;
+    readonly ichigocraterunner_setInput: (a: number, b: number, c: number) => void;
     readonly ichigocraterunner_tick: (a: number, b: number) => void;
     readonly ichigocraterunner_toneHz: (a: number) => number;
     readonly ichigocraterunner_type: (a: number, b: number, c: number) => void;
