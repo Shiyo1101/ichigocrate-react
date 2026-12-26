@@ -169,6 +169,16 @@ export class IchigoCrateRunner {
         wasm.ichigocraterunner_on_key(this.__wbg_ptr, ptr0, len0, shift, alt, pressed, isLikeNone(caps_lock) ? 0xFFFFFF : caps_lock ? 1 : 0);
     }
     /**
+     * 端子が出している 0 / 1。`port` は `OUT` の番号 (1〜6 = OUT1〜6、7 = LED、
+     * 8〜11 = IN1〜4)。入力になっている端子と、無い番号は `undefined`。
+     * @param {number} port
+     * @returns {boolean | undefined}
+     */
+    output(port) {
+        const ret = wasm.ichigocraterunner_output(this.__wbg_ptr, port);
+        return ret === 0xFFFFFF ? undefined : ret !== 0;
+    }
+    /**
      * メモリ (PEEK 相当) を読む。
      * @param {number} addr
      * @returns {number}
@@ -206,6 +216,16 @@ export class IchigoCrateRunner {
      */
     setButton(is_pressed) {
         wasm.ichigocraterunner_setButton(this.__wbg_ptr, is_pressed);
+    }
+    /**
+     * 端子に外から電圧をかける。`n` は `IN` の番号 (1〜4 = IN1〜4、5〜8 = OUT1〜4、
+     * 10〜11 = OUT5〜6)。`level` を省くと、何もつないでいない状態に戻す。出力になって
+     * いる端子では、出力のほうが勝つ。9 (本体のボタン) は `setButton` で扱う。
+     * @param {number} n
+     * @param {boolean | null} [level]
+     */
+    setInput(n, level) {
+        wasm.ichigocraterunner_setInput(this.__wbg_ptr, n, isLikeNone(level) ? 0xFFFFFF : level ? 1 : 0);
     }
     /**
      * 1 フレーム進めて再描画する。`now_ms` は `performance.now()` を渡す。
